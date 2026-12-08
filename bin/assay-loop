@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# assay-loop: ASSAY's own player loop (src/assay_loop), standard library only,
+# from any working directory. ASSAY_PYTHON pins the interpreter as it does for
+# bin/assay; otherwise the first python3 that is 3.12 or newer, else uv.
+set -euo pipefail
+
+repo_dir="$(cd "$(dirname "$0")/.." && pwd)"
+recent='import sys; assert sys.version_info >= (3, 12)'
+# -I: the player's code path is the checkout's src/ alone, never PYTHONPATH
+# or the user's site directory, and nothing is exported to the tools' shells.
+entry='import sys; sys.path.insert(0, sys.argv.pop(1)); from assay_loop.cli import main; raise SystemExit(main())'
+
+if [[ -n "${ASSAY_PYTHON:-}" ]]; then
+  if "$ASSAY_PYTHON" -c "$recent" >/dev/null 2>&1; then
+    exec "$ASSAY_PYTHON" -I -c "$entry" "$repo_dir/src" "$@"
+  fi
+  echo "assay-loop: ASSAY_PYTHON=$ASSAY_PYTHON is not a Python 3.12+; fix it or unset ASSAY_PYTHON" >&2
+  exit 126
+fi
+if command -v python3 >/dev/null 2>&1 && python3 -c "$recent" >/dev/null 2>&1; then
+  exec python3 -I -c "$entry" "$repo_dir/src" "$@"
+fi
+if command -v uv >/dev/null 2>&1; then
+  exec uv run --quiet --no-project --python '>=3.12' python -I -c "$entry" "$repo_dir/src" "$@"
+fi
+echo "assay-loop requires Python 3.12+ or uv; neither was found (ASSAY_PYTHON can name one)" >&2
+exit 127

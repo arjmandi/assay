@@ -1,0 +1,196 @@
+{
+  "name": "l151h55",
+  "description": "The basis job of the clean comparison, varh0a and varh0b (ASSAY 1.5.1 plus the GAME_OVER guard of commit cef5ddf, Haiku 5.5 on all 25 games, Claude Code as the player), with Claude Code replaced by ASSAY's own player loop. Only name, description and player.command differ from that job; its paths are written relative to this directory. Everything else is the basis: registry_1500, the 1.5.1 e1_player.md and CONSTITUTION.md, no registry overlay, no Stop gate, 3 sessions of 4 h, four players at a time, seed 1. The loop gets the basis flags it has (--effort medium, --thinking-display summarized, $15 a session) and two of its own, --budget-notice and --persistence-note. No --context-limit: the loop takes the model's own window (1,000,000 tokens for Haiku 5.5) and compacts at 80% of it, 800,000 prompt tokens; the basis Claude Code sessions ran on a 1M window and never compacted. Its transcript and request log go under the state directory.",
+  "adapter": "../adapter.py:factory",
+  "concurrency": 4,
+  "max_sessions": 3,
+  "max_hours": 4,
+  "player": {
+    "model": "claude-haiku-5-5",
+    "command": [
+      "{repo}/bin/assay-loop",
+      "--model",
+      "{model}",
+      "-p",
+      "{prompt}",
+      "--output-format",
+      "json",
+      "--effort",
+      "medium",
+      "--thinking-display",
+      "summarized",
+      "--max-budget-usd",
+      "15",
+      "--budget-notice",
+      "--persistence-note",
+      "--transcript",
+      "{state_dir}/transcripts/{job}.s{session}.jsonl",
+      "--request-log",
+      "{state_dir}/requests/{job}.s{session}.jsonl"
+    ]
+  },
+  "worlds": [
+    {
+      "id": "ar25",
+      "levels": 8,
+      "budget": 1500,
+      "registry": "../registry_1500.json"
+    },
+    {
+      "id": "bp35",
+      "levels": 9,
+      "budget": 1500,
+      "registry": "../registry_1500.json"
+    },
+    {
+      "id": "cd82",
+      "levels": 6,
+      "budget": 1500,
+      "registry": "../registry_1500.json"
+    },
+    {
+      "id": "cn04",
+      "levels": 6,
+      "budget": 1500,
+      "registry": "../registry_1500.json"
+    },
+    {
+      "id": "dc22",
+      "levels": 6,
+      "budget": 1500,
+      "registry": "../registry_1500.json"
+    },
+    {
+      "id": "ft09",
+      "levels": 6,
+      "budget": 1500,
+      "registry": "../registry_1500.json"
+    },
+    {
+      "id": "g50t",
+      "levels": 7,
+      "budget": 1500,
+      "registry": "../registry_1500.json"
+    },
+    {
+      "id": "ka59",
+      "levels": 7,
+      "budget": 1500,
+      "registry": "../registry_1500.json"
+    },
+    {
+      "id": "lf52",
+      "levels": 10,
+      "budget": 1500,
+      "registry": "../registry_1500.json"
+    },
+    {
+      "id": "lp85",
+      "levels": 8,
+      "budget": 1500,
+      "registry": "../registry_1500.json"
+    },
+    {
+      "id": "ls20",
+      "levels": 7,
+      "budget": 1500,
+      "registry": "../registry_1500.json"
+    },
+    {
+      "id": "m0r0",
+      "levels": 6,
+      "budget": 1500,
+      "registry": "../registry_1500.json"
+    },
+    {
+      "id": "r11l",
+      "levels": 6,
+      "budget": 1500,
+      "registry": "../registry_1500.json"
+    },
+    {
+      "id": "re86",
+      "levels": 8,
+      "budget": 1500,
+      "registry": "../registry_1500.json"
+    },
+    {
+      "id": "s5i5",
+      "levels": 8,
+      "budget": 1500,
+      "registry": "../registry_1500.json"
+    },
+    {
+      "id": "sb26",
+      "levels": 8,
+      "budget": 1500,
+      "registry": "../registry_1500.json"
+    },
+    {
+      "id": "sc25",
+      "levels": 6,
+      "budget": 1500,
+      "registry": "../registry_1500.json"
+    },
+    {
+      "id": "sk48",
+      "levels": 8,
+      "budget": 1500,
+      "registry": "../registry_1500.json"
+    },
+    {
+      "id": "sp80",
+      "levels": 6,
+      "budget": 1500,
+      "registry": "../registry_1500.json"
+    },
+    {
+      "id": "su15",
+      "levels": 9,
+      "budget": 1500,
+      "registry": "../registry_1500.json"
+    },
+    {
+      "id": "tn36",
+      "levels": 7,
+      "budget": 1500,
+      "registry": "../registry_1500.json"
+    },
+    {
+      "id": "tr87",
+      "levels": 6,
+      "budget": 1500,
+      "registry": "../registry_1500.json"
+    },
+    {
+      "id": "tu93",
+      "levels": 9,
+      "budget": 1500,
+      "registry": "../registry_1500.json"
+    },
+    {
+      "id": "vc33",
+      "levels": 7,
+      "budget": 1500,
+      "registry": "../registry_1500.json"
+    },
+    {
+      "id": "wa30",
+      "levels": 9,
+      "budget": 1500,
+      "registry": "../registry_1500.json"
+    }
+  ],
+  "arms": [
+    {
+      "name": "haiku55",
+      "model": "claude-haiku-5-5",
+      "description": "gated, Haiku 5.5, ASSAY 1.5.1 + guard, medium",
+      "prompt": "../../../tools/eval/prompts/e1_player.md",
+      "constitution": "../../../CONSTITUTION.md"
+    }
+  ],
+  "seeds": [
+    1
+  ]
+}

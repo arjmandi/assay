@@ -11,6 +11,26 @@ Changelog. Dates are UTC.
   the game (commit cef5ddf, applied unchanged): the guard the basis passes
   varh0a and varh0b ran with from their start.
 
+### Added
+
+- `src/assay_loop` and `bin/assay-loop`, ASSAY's own player loop, which can
+  stand where `claude -p` stands in a job file's `player.command`. Standard
+  library only, it imports nothing from `assay`: the six tools Claude Code
+  gives the player (Bash, Read, Glob, Grep, Write, Edit) under the same names
+  and inputs, the Stop and PreToolUse hooks of the run directory's
+  `.claude/settings.json` run by Claude Code's protocol (none when the file
+  is absent, as in every batch run of this version), the Messages API over
+  urllib with streaming, adaptive thinking, effort, prompt caching, retries
+  and a dollar cap, compaction near a context limit, an optional budget
+  notice and persistence note, a transcript in Claude Code's line shape, a
+  request log, and a report in the shape the runner reads for cost and
+  turns. The batch runner fills `{state_dir}` and `{session}` in
+  `player.command`; nothing else in it changes.
+  `bench/arcagi/jobs/loop-haiku-5-5-l151.json` (`l151h55`) is the basis job
+  of varh0a and varh0b with only its name, description and player changed.
+  Tested against local stubs only; the player's prompt, the manual, the
+  kernel, the registries and the hooks are those of 1.5.1.
+
 ## 1.5.1 (2026-10-22)
 
 ### Changed

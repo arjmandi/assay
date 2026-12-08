@@ -195,7 +195,7 @@ class Runner:
             "model": job.model, "prompt": prompt_text, "prompt_file": str(prompt_file),
             "run_dir": str(self.run_dir(job)), "world": job.world.id, "job": job.id,
             "seed": str(job.seed), "assay": self.launcher_text, "repo": str(REPO),
-            "python": sys.executable,
+            "python": sys.executable, "state_dir": str(self.state), "session": str(session),
         }
         return [
             re.sub(r"\{([a-z_]+)\}", lambda match: fills[match.group(1)], argument)

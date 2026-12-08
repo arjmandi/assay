@@ -335,7 +335,9 @@ against the file's own directory; an absolute path is refused.
   `{model}`, `{prompt}` (the rendered prompt text, as one argument),
   `{prompt_file}`, `{run_dir}`, `{world}`, `{job}`, `{seed}`, `{assay}`
   (the launcher), `{repo}` (the checkout the runner lives in), `{python}`
-  (the interpreter running the runner). The rendered prompt is also fed to
+  (the interpreter running the runner), `{state_dir}` (the state directory,
+  outside every run directory, for a player's own logs) and `{session}` (the
+  session's number, from 1). The rendered prompt is also fed to
   the player on stdin. The player runs with the run directory as its working
   directory, so a relative path in the command is relative to that; a player
   kept in the tree is named through `{repo}`. The environment carries
@@ -508,6 +510,71 @@ journal on its own (not audited), and on a run the fake player played through
 the session mode, against the kernel's own PREDICTIONS line, coverage ledger,
 chain and audit. The suite never starts a session against anything under
 `bench/`; the E1 and E1b job files are only dry-run there.
+`tests/test_loop_runner.py` runs one queue with the player loop
+(`bin/assay-loop` on its scripted backend) as `player.command` to a WIN on
+the counter example, with no Stop hook anywhere, and dry-runs the loop's job
+file.
+
+## The player loop
+
+`src/assay_loop` is a player written for the harness, so a job can measure a
+model with nothing but ASSAY between them; `bin/assay-loop` starts it, and a
+job file names it where it would name `claude`. It uses the standard library
+alone and imports nothing from `assay`. One invocation is one headless
+session in the working directory (the run directory), and its stdout is a
+report in the shape `claude -p --output-format json` prints, so
+`player_report`, `session_tokens` and `looks_rate_limited` read it unchanged
+and the results file gets the session's dollars, tokens and turns as before.
+
+What it keeps from Claude Code: the six tools the basis jobs allowed (Bash,
+Read, Glob, Grep, Write, Edit) under the same names and input fields, and
+the hooks of the run directory's `.claude/settings.json` (that file alone)
+run by Claude Code's protocol. The batch runner of this version writes no
+such file, so a batch session runs with no hook at all, as the Claude Code
+sessions of the basis passes did.
+
+The flags:
+
+- `--model`, `-p` (or the prompt on stdin), `--output-format json`.
+- `--effort` and `--thinking-display`, sent as the request's effort and
+  thinking display, the counterparts of Claude Code's flags of the same
+  names.
+- `--max-budget-usd`: the session ends once its spend, priced from
+  `src/assay_loop/prices.py`, reaches the cap; the check comes before each
+  request, so the last one can pass the cap by its own cost.
+- `--context-limit` (optional; by default the model's own window from
+  `src/assay_loop/prices.py`, 1,000,000 tokens for Haiku 5.5): when a
+  request's prompt reaches 80% of it, the loop asks the model for a handoff
+  record under fixed headings, checks it (one retry, then a fallback note),
+  and starts the list again from the first prompt and that record. The l151
+  job leaves it unset, so its sessions compact at 800,000 prompt tokens; the
+  basis Claude Code sessions ran on a 1M window and never compacted.
+- `--budget-notice` and `--persistence-note`, both off by default: a short
+  notice labelled as the harness's before each turn that follows a user
+  message (spend, cap, context in use), and a paragraph in the system prompt
+  on keeping at a long task. Neither names a world or an ASSAY command; both
+  are the loop's own text, not part of ASSAY's prompt or manual.
+- `--transcript` and `--request-log`: Claude Code's transcript lines, and
+  one line per API request with its usage, cost, latency and retries. Both
+  must lie outside the working directory; the job files put them under
+  `{state_dir}` with `{job}` and `{session}` in the name.
+
+The key comes from `ANTHROPIC_API_KEY` (and `ANTHROPIC_BASE_URL` or
+`--base-url` names the endpoint); the loop takes the key out of the
+environment before any tool or hook runs. A problem with the command line is
+`ERROR | message` on stderr and exit status 2, before any request. Throttling
+and server errors are retried with backoff; when the retries run out, the
+report says so in the words the runner reads as a usage limit, so the queue
+pauses instead of failing the job.
+
+`bench/arcagi/jobs/loop-haiku-5-5-l151.json` (`l151h55`) is the basis job of
+the 1.5.1 passes varh0a and varh0b, Haiku 5.5 on the 25 public games, with
+its paths written relative to the job file and only its name, description
+and `player.command` changed. Nothing in the suite calls a model:
+`tests/test_loop_tools.py`, `tests/test_loop_backend.py` (a local stand-in
+for the Messages API), `tests/test_loop_session.py` (the scripted backend,
+the hooks, the 1.5.1 Stop gate and PreToolUse hook, and a run directory with
+no settings) and `tests/test_loop_runner.py`.
 
 ## Reproducing E1 and E1b
 

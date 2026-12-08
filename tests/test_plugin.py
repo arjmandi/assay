@@ -61,7 +61,9 @@ def test_the_manifest():
 def test_the_launcher_is_where_the_plugin_puts_it_on_path():
     launcher = REPO / "bin" / "assay"
     assert launcher.is_file() and os.access(launcher, os.X_OK)
-    assert sorted(path.name for path in (REPO / "bin").iterdir()) == ["assay"]
+    # assay-loop, the player loop's launcher, is on the plugin's PATH too; it
+    # does nothing until a runner or an operator calls it.
+    assert sorted(path.name for path in (REPO / "bin").iterdir()) == ["assay", "assay-loop"]
 
 
 def test_no_hook_file_applies_to_every_session():

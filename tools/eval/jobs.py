@@ -34,7 +34,9 @@ the whole first seed before the second. The id is `<name>-<world>-<arm>-s<seed>`
 
 Command placeholders: {model} {prompt} {prompt_file} {run_dir} {world} {job}
 {seed} {assay} {repo} (the checkout the runner lives in) {python} (the
-interpreter running the runner). A relative path in the command is relative
+interpreter running the runner) {state_dir} (the runner's state directory,
+outside every run directory) {session} (the session's number, 1 for the
+first launch). A relative path in the command is relative
 to the run directory, the player's working directory, so a player in the
 tree is named through {repo}. The rendered prompt is also fed to the player
 on stdin.
@@ -52,7 +54,8 @@ from . import EvalError
 
 COMMAND_PLACEHOLDER = re.compile(r"\{([a-z_]+)\}")
 COMMAND_PLACEHOLDERS = frozenset(
-    {"model", "prompt", "prompt_file", "run_dir", "world", "job", "seed", "assay", "repo", "python"}
+    {"model", "prompt", "prompt_file", "run_dir", "world", "job", "seed", "assay", "repo", "python",
+     "state_dir", "session"}
 )
 NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]*$")
 

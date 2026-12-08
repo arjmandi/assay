@@ -42,3 +42,12 @@ local cache, and `claude` on PATH. The runs that were played are reported in
 the archive's results files and verified in `evidence/e1` and `evidence/e1b`;
 rerunning the designs on the 1.2.0 kernel is a new experiment, with the
 shipped manual for the gated arm (the E1 runs read the manual of their day).
+
+`loop-haiku-5-5-l151.json` (`l151h55`) is the job of the 1.5.1 passes varh0a
+and varh0b (Haiku 5.5 on all 25 games, registry_1500, the shipped prompt and
+manual, no Stop gate, four players at a time) with Claude Code replaced by
+ASSAY's own player loop, `bin/assay-loop` (`tools/eval/README.md`, "The
+player loop"). Only its name, description and `player.command` differ from
+that job. A live run needs the interpreter above, the 25 games in the local
+cache, and `ANTHROPIC_API_KEY` in the runner's environment in place of
+`claude` on PATH.
