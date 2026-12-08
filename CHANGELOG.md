@@ -3,6 +3,14 @@
 All notable changes to ASSAY are recorded here. The form follows Keep a
 Changelog. Dates are UTC.
 
+## Unreleased (branch loop/base-1.5.1, on 1.5.1)
+
+### Fixed
+
+- The ARC adapter refuses a non-RESET action in GAME_OVER before it reaches
+  the game (commit cef5ddf, applied unchanged): the guard the basis passes
+  varh0a and varh0b ran with from their start.
+
 ## 1.5.1 (2026-10-22)
 
 ### Changed
